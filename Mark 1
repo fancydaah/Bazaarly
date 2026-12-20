@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VastraStudio — Indian Fashion & AI Custom Designer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            canvas: '#FAF9F6',
+            ink: '#1A1A1A',
+            terracotta: {
+              50: '#FDF4F0',
+              100: '#FAE4DA',
+              500: '#C85A32',
+              600: '#AE4722',
+              700: '#8F3819',
+            },
+            indigoBrand: {
+              50: '#EEF2F8',
+              100: '#D8E2F0',
+              600: '#2E4369',
+              700: '#233454',
+              900: '#162136',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1A1A1A;
+      font-family: 'Inter', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Soft glow for the prominent + AI Designer button */
+    @keyframes softGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(200, 90, 50, 0.45), 0 8px 24px -6px rgba(200, 90, 50, 0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(200, 90, 50, 0), 0 10px 28px -4px rgba(200, 90, 50, 0.65); }
+    }
+    .btn-ai-glow {
+      animation: softGlow 2.6s ease-in-out infinite;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-terracotta-100 selection:text-ink">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-ink text-white text-xs py-2 px-4 text-center tracking-wide">
+    <span>Free Express Delivery across India on orders above <strong class="text-terracotta-100">₹1,499</strong></span>
+    <span class="hidden sm:inline text-neutral-400 mx-2">•</span>
+    <span class="hidden sm:inline">Tap <strong class="text-terracotta-100">+</strong> to design your own custom outfit with AI</span>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3 sm:gap-6">
+        
+        <!-- Logo -->
+        <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2 shrink-0">
+          <div class="w-8 h-8 rounded-full bg-terracotta-500 text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+            V
+          </div>
+          <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-ink">
+            Vastra<span class="text-terracotta-500">Studio</span>
+          </span>
+        </a>
+
+        <!-- Desktop Search -->
+        <div class="hidden md:flex flex-1 max-w-md relative">
+          <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="searchDesktop"
+            oninput="handleSearch(this.value)"
+            placeholder="Search kurtas, sneakers, dresses, silk sarees..."
+            class="w-full pl-10 pr-9 py-2 rounded-full bg-canvas border border-neutral-200 focus:bg-white focus:border-terracotta-500 focus:ring-2 focus:ring-terracotta-100 outline-none text-sm transition-all"
+          />
+          <button id="clearSearchDesktop" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-ink">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Right Actions: Prominent "+" AI Designer & Cart -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button
+            onclick="openDesigner()"
+            class="btn-ai-glow inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-semibold transition-colors cursor-pointer"
+            title="Open AI Custom Designer Studio"
+          >
+            <i data-lucide="plus" class="w-4 h-4 stroke-[2.75]"></i>
+            <span class="hidden sm:inline">Design with AI</span>
+            <span class="sm:hidden">Create</span>
+          </button>
+
+          <button
+            onclick="openCart()"
+            class="relative inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-ink hover:bg-indigoBrand-600 text-white text-sm font-medium transition-colors"
+            aria-label="Open Shopping Bag"
+          >
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Bag</span>
+            <span
+              id="cartBadge"
+              class="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-terracotta-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white transition-transform"
+            >0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search -->
+      <div class="md:hidden pb-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="searchMobile"
+            oninput="handleSearch(this.value)"
+            placeholder="Search VastraStudio..."
+            class="w-full pl-10 pr-9 py-2 rounded-full bg-canvas border border-neutral-200 focus:bg-white focus:border-terracotta-500 outline-none text-sm"
+          />
+          <button id="clearSearchMobile" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Editorial Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl bg-indigoBrand-900 text-white shadow-xl mb-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-7 p-7 sm:p-12 lg:p-14 space-y-5 relative z-10">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-terracotta-100">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            India’s First AI Custom Fashion House
+          </span>
+          <h1 class="font-serif text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
+            Crafted for You. <br />
+            <span class="italic font-normal text-terracotta-100">Styled by You &amp; AI.</span>
+          </h1>
+          <p class="text-sm sm:text-base text-neutral-200 max-w-lg leading-relaxed">
+            Shop timeless Indian &amp; contemporary clothing for men, women, and kids—or tap the <strong class="text-white">+</strong> button to design your own custom shirt, kurta, hoodie, or sneakers with our built-in AI designer.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              onclick="scrollToCatalog()"
+              class="px-6 py-3 rounded-full bg-white text-ink hover:bg-neutral-100 font-semibold text-sm transition-all shadow-md"
+            >
+              Shop Collection
+            </button>
+            <button
+              onclick="openDesigner()"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold text-sm transition-all shadow-md"
+            >
+              <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+              <span>Design with AI</span>
+            </button>
+          </div>
+        </div>
+        <div class="hidden lg:block lg:col-span-5 h-full min-h-[380px] relative">
+          <img
+            src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80"
+            alt="VastraStudio Fashion Editorial"
+            class="absolute inset-0 w-full h-full object-cover opacity-90"
+            onerror="this.style.display='none'"
+          />
+          <div class="absolute inset-0 bg-gradient-to-r from-indigoBrand-900 via-indigoBrand-900/40 to-transparent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Tabs & Sort Bar -->
+    <section id="catalogSection" class="scroll-mt-24 mb-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-200 pb-4">
+        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Dynamic category pills -->
+        </div>
+
+        <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
+          <span id="productCount" class="text-sm text-neutral-500 font-medium">22 items</span>
+          <div class="relative">
+            <select
+              id="sortSelect"
+              onchange="handleSort(this.value)"
+              class="appearance-none bg-white border border-neutral-200 rounded-full pl-4 pr-9 py-2 text-sm font-medium text-ink focus:outline-none focus:border-terracotta-500 cursor-pointer"
+            >
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-neutral-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section aria-label="Product Catalog">
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="emptyState" class="hidden text-center py-16 bg-white rounded-3xl border border-neutral-200">
+        <i data-lucide="search-x" class="w-10 h-10 text-neutral-300 mx-auto mb-3"></i>
+        <h3 class="font-serif text-xl font-bold text-ink">No matching styles found</h3>
+        <p class="text-sm text-neutral-500 mt-1 mb-5">Try another keyword or clear your filters.</p>
+        <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-ink text-white text-sm font-semibold hover:bg-terracotta-500 transition-colors">
+          Show All Styles
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating "+" AI Designer Action Button (Bottom-Right) -->
+  <button
+    onclick="openDesigner()"
+    class="btn-ai-glow fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white flex items-center justify-center shadow-2xl transition-transform hover:scale-105 cursor-pointer"
+    aria-label="Open AI Custom Designer Studio"
+    title="Design Your Own Outfit with AI"
+  >
+    <i data-lucide="plus" class="w-7 h-7 stroke-[2.5]"></i>
+  </button>
+
+  <!-- Footer -->
+  <footer class="mt-20 bg-white border-t border-neutral-200 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-full bg-terracotta-500 text-white flex items-center justify-center font-serif font-bold text-sm">V</div>
+          <span class="font-serif text-xl font-bold text-ink">Vastra<span class="text-terracotta-500">Studio</span></span>
+        </div>
+        <p class="text-sm text-neutral-500 leading-relaxed">
+          Modern Indian fashion meets effortless AI customization. Designed for men, women, and kids across India.
+        </p>
+      </div>
+      <div>
+        <h4 class="font-semibold text-sm text-ink mb-3">Collections</h4>
+        <ul class="space-y-2 text-sm text-neutral-500">
+          <li><button onclick="selectCategory('Men'); scrollToCatalog();" class="hover:text-terracotta-500">Men's Wear</button></li>
+          <li><button onclick="selectCategory('Women'); scrollToCatalog();" class="hover:text-terracotta-500">Women's Wear</button></li>
+          <li><button onclick="selectCategory('Kids'); scrollToCatalog();" class="hover:text-terracotta-500">Kids' Collection</button></li>
+          <li><button onclick="selectCategory('Shoes'); scrollToCatalog();" class="hover:text-terracotta-500">Footwear &amp; Accessories</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold text-sm text-ink mb-3">AI Designer Studio</h4>
+        <p class="text-sm text-neutral-500 mb-3">Create bespoke shirts, kurtas, hoodies, dresses, and sneakers tailored to your exact taste.</p>
+        <button onclick="openDesigner()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-500 hover:text-terracotta-700">
+          <i data-lucide="plus" class="w-4 h-4"></i> Launch Studio
+        </button>
+      </div>
+      <div>
+        <h4 class="font-semibold text-sm text-ink mb-3">Assurance</h4>
+        <ul class="space-y-2 text-sm text-neutral-500">
+          <li class="flex items-center gap-2"><i data-lucide="truck" class="w-4 h-4 text-terracotta-500"></i> Free delivery over ₹1,499</li>
+          <li class="flex items-center gap-2"><i data-lucide="rotate-ccw" class="w-4 h-4 text-terracotta-500"></i> 7-day easy exchange</li>
+          <li class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-terracotta-500"></i> UPI, Card &amp; COD accepted</li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-6 border-t border-neutral-100 text-center text-xs text-neutral-400">
+      © 2026 VastraStudio India. Demo storefront with interactive AI Custom Designer.
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- THE "+" AI CUSTOM DESIGNER STUDIO MODAL                                 -->
+  <!-- ======================================================================= -->
+  <div id="designerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-ink/60 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-6xl max-h-[94vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-fade-in">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-neutral-200 bg-canvas">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-terracotta-500 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="font-serif text-lg sm:text-xl font-bold text-ink leading-none">AI Custom Designer Studio</h2>
+            <p class="text-xs text-neutral-500 mt-1">Customize every detail manually or ask AI to style it for you</p>
+          </div>
+        </div>
+        <button onclick="closeDesigner()" class="w-9 h-9 rounded-full hover:bg-neutral-200/70 flex items-center justify-center text-neutral-600 transition-colors" aria-label="Close Designer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Studio Body -->
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+        
+        <!-- LEFT COLUMN: Live Interactive Preview + Price -->
+        <div class="lg:col-span-5 bg-canvas border-b lg:border-b-0 lg:border-r border-neutral-200 p-5 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-neutral-500">Live Preview</span>
+              <span id="designSummaryBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-ink">
+                Shirt • 100% Cotton
+              </span>
+            </div>
+
+            <!-- SVG Garment Stage -->
+            <div class="relative bg-white rounded-2xl border border-neutral-200 p-6 flex items-center justify-center min-h-[260px] sm:min-h-[300px] shadow-inner overflow-hidden">
+              <div id="liveSvgContainer" class="w-full max-w-[240px] flex items-center justify-center transition-all duration-300">
+                <!-- Dynamic SVG rendered by JS -->
+              </div>
+              <div id="aiLoadingOverlay" class="hidden absolute inset-0 bg-white/85 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-center p-4">
+                <div class="w-8 h-8 border-2 border-terracotta-500 border-t-transparent rounded-full animate-spin"></div>
+                <p class="text-xs font-semibold text-ink">AI Stylist is sketching your design...</p>
+              </div>
+            </div>
+
+            <!-- Active Specs Chips -->
+            <div id="activeSpecsList" class="mt-4 flex flex-wrap gap-1.5">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- AI Styling Note -->
+            <div id="aiNoteBox" class="mt-4 p-3.5 rounded-2xl bg-indigoBrand-50 border border-indigoBrand-100 text-xs text-indigoBrand-900 leading-relaxed flex gap-2.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-indigoBrand-600 shrink-0 mt-0.5"></i>
+              <p id="aiNoteText">Welcome to the studio! Pick any garment and customize it, or describe your dream outfit to our AI Stylist.</p>
+            </div>
+          </div>
+
+          <!-- Size, Price & Add Custom Design CTA -->
+          <div class="mt-6 pt-4 border-t border-neutral-200 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-semibold text-neutral-500 mr-1">Size:</span>
+                <div id="designerSizePicker" class="flex gap-1">
+                  <!-- S, M, L, XL, XXL -->
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-[11px] text-neutral-500">Custom Price</p>
+                <p id="designerPrice" class="text-2xl font-bold text-ink">₹1,899</p>
+              </div>
+            </div>
+            <button
+              onclick="addCustomDesignToBag()"
+              class="w-full py-3.5 rounded-full bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold text-sm shadow-lg shadow-terracotta-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+              <span>Add Custom Design to Bag</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: AI Prompt Box + Tabbed Controls -->
+        <div class="lg:col-span-7 p-5 sm:p-7 flex flex-col gap-5 bg-white">
+          
+          <!-- Built-in AI Fashion Designer Assistant -->
+          <div class="rounded-2xl bg-gradient-to-br from-indigoBrand-50 via-white to-terracotta-50 border border-neutral-200 p-4">
+            <label for="aiPromptInput" class="flex items-center gap-2 text-sm font-bold t 
