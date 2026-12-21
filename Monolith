@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MONOLITH — Minimalist Luxury & Streetwear</title>
+  <meta name="description" content="MONOLITH: Strictly monochrome minimalist luxury essentials. Clothes, Shoes, Watches, Accessories, Sunglasses, and Beauty Products." />
+
+  <!-- Google Fonts: Syne (Display), Inter (UI/Body), JetBrains Mono (Pricing/SKU) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Syne"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            mono: {
+              black: '#000000',
+              white: '#FFFFFF',
+              offwhite: '#F4F4F4',
+              dark: '#111111',
+              border: '#000000',
+              muted: '#666666',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Strict editorial sharpness & monochrome enforcement */
+    * {
+      border-radius: 0 !important;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #FFFFFF;
+      color: #000000;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* High-contrast monochrome imagery */
+    .product-img {
+      filter: grayscale(100%) contrast(1.08);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
+    }
+
+    .product-card:hover .product-img {
+      transform: scale(1.04);
+      filter: grayscale(100%) contrast(1.18);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFFFF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #000000;
+    }
+
+    /* Hide scrollbar for horizontal category bar on mobile while keeping scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Sharp focus outlines */
+    input:focus, button:focus-visible {
+      outline: 2px solid #000000;
+      outline-offset: -2px;
+    }
+
+    /* Drawer and modal transitions */
+    #cart-drawer {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #cart-backdrop, #quickview-backdrop {
+      transition: opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-white text-black min-h-screen flex flex-col">
+
+  <!-- ==================== 1. HEADER HIERARCHY ==================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-black w-full">
+
+    <!-- Topmost Utility Announcement Strip -->
+    <div class="bg-black text-white text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] py-1.5 px-4 flex justify-between items-center">
+      <span>Complimentary Express Shipping Across India</span>
+      <span class="hidden sm:inline">FW26 / Monochrome Edition</span>
+    </div>
+
+    <!-- Row 1: Brand Name Centered + Minimal Cart Utility -->
+    <div class="relative flex items-center justify-between px-4 sm:px-8 h-16 sm:h-20 border-b border-black">
+      <!-- Left minimal index label -->
+      <div class="font-mono text-[11px] uppercase tracking-widest text-neutral-600 hidden sm:block">
+        EST. 2026 / IN
+      </div>
+      <div class="sm:hidden w-8" aria-hidden="true"></div>
+
+      <!-- Centered Bold Brand Name -->
+      <a href="#" onclick="resetFilters(event)" class="font-display font-extrabold text-2xl sm:text-4xl tracking-[0.18em] uppercase text-black text-center select-none absolute left-1/2 -translate-x-1/2">
+        MONOLITH
+      </a>
+
+      <!-- Right Utility Icon: Shopping Bag -->
+      <button
+        id="open-cart-btn"
+        onclick="openCart()"
+        aria-label="Open Shopping Bag"
+        class="flex items-center gap-2 border border-black px-3 sm:px-4 py-2 text-xs font-mono uppercase tracking-widest hover:bg-black hover:text-white transition-colors cursor-pointer"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+        <span class="hidden sm:inline">BAG</span>
+        <span id="cart-badge" class="bg-black text-white px-1.5 py-0.5 text-[10px] font-bold leading-none">0</span>
+      </button>
+    </div>
+
+    <!-- Row 2: Full-Width Sharp Black & White Search Bar -->
+    <div class="w-full border-b border-black bg-[#F4F4F4]">
+      <div class="relative flex items-center w-full">
+        <div class="pl-4 sm:pl-8 pr-3 text-black pointer-events-none">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <input
+          type="text"
+          id="search-input"
+          oninput="handleSearch(this.value)"
+          placeholder="SEARCH PRODUCTS, CATEGORIES, OR DESCRIPTIONS..."
+          aria-label="Search products"
+          class="w-full bg-transparent py-3 sm:py-3.5 pr-20 text-xs sm:text-sm font-mono uppercase tracking-wider placeholder:text-neutral-500 text-black focus:bg-white transition-colors"
+        />
+        <button
+          id="clear-search-btn"
+          onclick="clearSearch()"
+          class="hidden absolute right-4 sm:right-8 text-[11px] font-mono uppercase tracking-widest border border-black px-2 py-1 bg-white hover:bg-black hover:text-white transition-colors cursor-pointer"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 3: Horizontal Category Navigation Bar -->
+    <nav aria-label="Product Categories" class="w-full bg-white overflow-x-auto no-scrollbar">
+      <div id="category-tabs" class="flex items-stretch min-w-max sm:min-w-0 sm:justify-center">
+        <!-- Populated dynamically by JavaScript -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== 2. CATALOG STATUS BAR ==================== -->
+  <section class="w-full border-b border-black px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2 bg-white">
+    <div class="flex items-center gap-3">
+      <h1 id="active-category-title" class="font-display font-bold text-sm sm:text-base uppercase tracking-widest">
+        ALL OBJECTS
+      </h1>
+      <span class="text-neutral-400">/</span>
+      <span id="product-count" class="font-mono text-xs uppercase tracking-wider text-neutral-600">
+        24 ITEMS
+      </span>
+    </div>
+
+    <div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider">
+      <label for="sort-select" class="text-neutral-600 hidden sm:inline">Sort:</label>
+      <select
+        id="sort-select"
+        onchange="handleSort(this.value)"
+        class="border border-black bg-white px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-wider cursor-pointer focus:bg-black focus:text-white"
+      >
+        <option value="featured">Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="name-asc">Alphabetical: A–Z</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- ==================== 3. PRODUCT GRID ==================== -->
+  <main class="flex-1 w-full bg-black">
+    <!-- 1px gridline layout using gap-px on a black background -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-black border-b border-black">
+      <!-- 24 Product Cards dynamically rendered here -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden bg-white py-24 px-4 text-center border-b border-black">
+      <p class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-widest mb-3">NO OBJECTS FOUND</p>
+      <p class="font-mono text-xs uppercase tracking-wider text-neutral-600 mb-8 max-w-md mx-auto">
+        No items matched your current search or category selection. Try adjusting your query.
+      </p>
+      <button
+        onclick="resetFilters()"
+        class="border border-black bg-black text-white px-6 py-3 font-mono text-xs uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-colors cursor-pointer"
+      >
+        Reset All Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== 4. FOOTER ==================== -->
+  <footer class="bg-white text-black border-t border-black mt-auto">
+    <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-black">
+      <div class="p-6 sm:p-8">
+        <h2 class="font-display font-extrabold text-xl uppercase tracking-[0.18em] mb-3">MONOLITH</h2>
+        <p class="text-xs leading-relaxed text-neutral-700 max-w-xs">
+          Architectural apparel, footwear, horology, eyewear, and apothecary essentials engineered strictly in monochrome.
+        </p>
+      </div>
+      <div class="p-6 sm:p-8">
+        <h3 class="font-mono text-[11px] font-bold uppercase tracking-[0.2em] mb-3">Index</h3>
+        <ul class="space-y-1.5 text-xs font-mono uppercase tracking-wider text-neutral-700">
+          <li><a href="#" onclick="selectCategory('Clothes'); window.scrollTo(0,0); return false;" class="hover:underline">Clothes</a></li>
+          <li><a href="#" onclick="selectCategory('Shoes'); window.scrollTo(0,0); return false;" class="hover:underline">Shoes</a></li>
+          <li><a href="#" onclick="selectCategory('Watches'); window.scrollTo(0,0); return false;" class="hover:underline">Watches</a></li>
+          <li><a href="#" onclick="selectCategory('Accessories'); window.scrollTo(0,0); return false;" class="hover:underline">Accessories</a></li>
+          <li><a href="#" onclick="selectCategory('Sunglasses'); window.scrollTo(0,0); return false;" class="hover:underline">Sunglasses</a></li>
+          <li><a href="#" onclick="selectCategory('Beauty Products'); window.scrollTo(0,0); return false;" class="hover:underline">Beauty Products</a></li>
+        </ul>
+      </div>
+      <div class="p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <h3 class="font-mono text-[11px] font-bold uppercase tracking-[0.2em] mb-3">Dispatch</h3>
+          <p class="text-xs text-neutral-700 mb-3">Direct static build ready for GitHub Pages deployment.</p>
+        </div>
+        <p class="font-mono text-[10px] uppercase tracking-widest text-neutral-500">
+          &copy; 2026 MONOLITH STUDIO. ALL RIGHTS RESERVED.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 5. SLIDE-OUT SHOPPING CART DRAWER ==================== -->
+  <div id="cart-backdrop" onclick="closeCart()" class="fixed inset-0 bg-black/60 z-50 hidden opacity-0"></div>
+
+  <aside
+    id="cart-drawer"
+    aria-label="Shopping Bag"
+    class="fixed top-0 right-0 h-full w-full sm:w-[440px] bg-white border-l border-black z-50 flex flex-col translate-x-full"
+  >
+    <!-- Cart Header -->
+    <div class="flex items-center justify-between px-6 py-5 border-b border-black">
+      <div class="flex items-center gap-3">
+        <h2 class="font-display font-bold text-lg uppercase tracking-widest">YOUR BAG</h2>
+        <span id="cart-drawer-count" class="font-mono text-xs bg-black text-white px-2 py-0.5">0</span>
+      </div>
+      <button
+        onclick="closeCart()"
+        aria-label="Close Shopping Bag"
+        class="border border-black w-9 h-9 flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Cart Items Scrollable Area -->
+    <div id="cart-items-container" class="flex-1 overflow-y-auto divide-y divide-black">
+      <!-- Items injected dynamically -->
+    </div>
+
+    <!-- Cart Footer -->
+    <div id="cart-footer" class="border-t border-black p-6 bg-[#F4F4F4]">
+      <div class="flex justify-between items-center mb-2 font-mono text-xs uppercase tracking-wider">
+        <span class="text-neutral-600">Shipping</span>
+        <span>Complimentary</span>
+      </div>
+      <div class="flex justify-between items-center mb-5 pb-4 border-b border-black">
+        <span class="font-display font-bold text-sm uppercase tracking-widest">Subtotal</span>
+        <span id="cart-subtotal" class="font-mono font-bold text-lg">₹0</span>
+      </div>
+      <button
+        id="checkout-btn"
+        onclick="handleCheckout()"
+        class="w-full bg-black text-white border border-black py-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] hover:bg-white hover:text-black transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== 6. PRODUCT QUICK VIEW MODAL ==================== -->
+  <div id="quickview-backdrop" onclick="closeQuickView()" class="fixed inset-0 bg-black/70 z-50 hidden opacity-0 flex items-center justify-center p-4">
+    <div
+      id="quickview-modal"
+      onclick="event.stopPropagation()"
+      class="bg-white border border-black w-full max-w-3xl max-h-[90vh] overflow-y-auto grid grid-cols-1 md:grid-cols-2 relative"
+    >
+      <!-- Close Button -->
+      <button
+        onclick="closeQuickView()"
+        aria-label="Close Quick View"
+        class="absolute top-3 right-3 z-10 bg-white border border-black w-9 h-9 flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Modal Image -->
+      <div class="bg-[#F4F4F4] border-b md:border-b-0 md:border-r border-black aspect-square md:aspect-auto flex items-center justify-center overflow-hidden">
+        <img id="qv-img" src="" alt="" class="w-full h-full object-cover product-img" />
+      </div>
+
+      <!-- Modal Details -->
+      <div class="p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span id="qv-category" class="font-mono text-[10px] uppercase tracking-[0.2em] border border-black px-2 py-0.5">CATEGORY</span>
+            <span id="qv-sku" class="font-mono text-[10px] uppercase tracking-widest text-neutral-500">SKU-000</span>
+          </div>
+          <h2 id="qv-title" class="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight leading-tight mb-3">
+            Product Title
+          </h2>
+          <p id="qv-price" class="font-mono font-bold text-xl mb-5">₹0</p>
+          <p id="qv-desc" class="text-sm leading-relaxed text-neutral-700 mb-6 border-t border-black pt-4">
+            Product description.
+          </p>
+          <div class="space-y-2 mb-6 font-mono text-[11px] uppercase tracking-wider text-neutral-600">
+            <div class="flex justify-between border-b border-neutral-200 pb-1.5">
+              <span>Finish</span>
+              <span class="text-black">Monochrome Edition</span>
+            </div>
+            <div class="flex justify-between border-b border-neutral-200 pb-1.5">
+              <span>Availability</span>
+              <span class="text-black">In Stock</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Dispatch</span>
+              <span class="text-black">24–48 Hours</span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="qv-add-btn"
+          class="w-full bg-black text-white border border-black py-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] hover:bg-white hover:text-black transition-colors cursor-pointer"
+        >
+          Add to Bag
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. TOAST NOTIFICATION (Replaces alert()) ==================== -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-black text-white border border-white px-5 py-3 font-mono text-xs uppercase tracking-[0.18em] hidden items-center gap-3 shadow-none">
+    <span id="toast-message">ADDED TO BAG</span>
+  </div>
+
+  <!-- ==================== 8. APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * MONOLITH Storefront Data & Application Logic
+     * 24 curated monochrome products evenly distributed across 6 categories.
+     */
+    const CATEGORIES = [
+      'All',
+      'Clothes',
+      'Shoes',
+      'Watches',
+      'Accessories',
+      'Sunglasses',
+      'Beauty Products'
+    ];
+
+    const PRODUCTS = [
+      // --- CLOTHES (4) ---
+      {
+        id: 'cl-01',
+        sku: 'MNL-CL-001',
+        title: 'Structured Oversized Wool Coat',
+        category: 'Clothes',
+        price: 18500,
+        description: 'Double-faced matte wool overcoat with dropped shoulders and concealed horn buttons. Tailored for a sharp architectural silhouette.',
+        image: 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'cl-02',
+        sku: 'MNL-CL-002',
+        title: 'Heavyweight Boxy Hoodie',
+        category: 'Clothes',
+        price: 6490,
+        description: '480gsm organic loopback cotton fleece garment-dyed in carbon black. Features double-layer hood and zero external branding.',
+        image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'cl-03',
+        sku: 'MNL-CL-003',
+        title: 'Pleated Wide-Leg Trousers',
+        category: 'Clothes',
+        price: 7990,
+        description: 'Crisp virgin wool-blend trousers cut with deep front pleats and a relaxed full-length drape. Finished with hidden side adjusters.',
+        image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'cl-04',
+        sku: 'MNL-CL-004',
+        title: 'Minimalist Poplin Overshirt',
+        category: 'Clothes',
+        price: 4990,
+        description: 'High-density matte cotton poplin shirt jacket with tonal snap closures and dual geometric chest pockets.',
+        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80'
+      },
+
+      // --- SHOES (4) ---
+      {
+        id: 'sh-01',
+        sku: 'MNL-SH-005',
+        title: 'Monolith Leather Chelsea Boots',
+        category: 'Shoes',
+        price: 16900,
+        description: 'Full-grain calfskin boots set on a stacked vulcanized lug sole. Reinforced heel tab and razor-sharp squared toe profile.',
+        image: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=800&q=80'
+      },
+      {
+        id: 'sh-02',
+        sku: 'MNL-SH-006',
+    
